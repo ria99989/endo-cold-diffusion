@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+data/
+runs/
+derived/
+/results/*
+!/results/reselect_hparams/
+figures/
+*.pt
+*.pth

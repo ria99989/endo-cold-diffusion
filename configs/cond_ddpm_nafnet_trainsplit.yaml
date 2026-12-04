@@ -1,0 +1,47 @@
+# cond_ddpm_nafnet.yaml と同じ設定で、学習データを splits/train.txt（4,215 枚。val の 468 枚を除く）に限ったもの（研究メモ §37、2026-10-18）
+# 比較手法: ボケ画像を条件にした DDPM（雑音の拡散、deblur.ddpm）。2026-10-16
+# 提案手法の時刻条件付き NAFNet（cold_nafnet_indep.yaml）と同じネットワーク構成・学習データ・劣化・最適化で、
+# 違いは「ボケの拡散で x̂0 を予測するか、雑音の拡散で ε を予測するか」だけ。入力は [x_t, ボケ画像] の 2 チャネル。
+# 推論は DDIM（η=0）で 5〜50 ステップ（experiments/2026-10-16_cond_ddpm_eval.py）。
+name: cond_ddpm_nafnet_trainsplit
+seed: 42
+deterministic: true
+model:
+  arch: cond_ddpm_nafnet
+data:
+  # 提案手法の重み（checkpoint_50.pt）・比較手法と同じく、全 4,683 枚で学習する
+  train_dir: data/train_images
+  train_list: splits/train.txt
+  val_list: splits/val.txt
+  test_blurry_dir: data/synthetic_blurry_dataset/sigma_2.0_EDD_noisy
+  test_gt_dir: data/EDD2020/originalImages
+  img_size: 100
+  in_channels: 1
+diffusion:
+  sigma_start: 0.02
+  sigma_end: 2.0
+  num_timesteps: 50
+  kernel_size: 101
+  train_noise_level: 0.05
+  train_noise_mode: uniform
+  loss_type: l1_tv
+  tv_weight: 0.0
+  # 雑音の拡散（Ho et al. 2020 と同じ線形スケジュール）。上の sigma・train_noise は条件のボケ画像の作り方
+  ddpm_timesteps: 1000
+  ddpm_beta_start: 1.0e-4
+  ddpm_beta_end: 0.02
+train:
+  # NAFNet の比較手法（nafnet_indep.yaml）と同じ最適化: AdamW（β2=0.9）、1e-3 から余弦、バッチ 8、51 エポック
+  epochs: 51
+  batch_size: 8
+  lr: 1.0e-3
+  num_workers: 2
+  save_every: 10
+  optimizer: adamw
+  weight_decay: 0.0
+  adam_beta2: 0.9
+  lr_schedule: cosine
+  min_lr: 1.0e-7
+  gpu_memory_fraction: 0.25
+  # 拡散モデルの慣例どおり、重みの指数移動平均（EMA）で推論する
+  ema_decay: 0.999

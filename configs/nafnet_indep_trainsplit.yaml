@@ -1,0 +1,43 @@
+# nafnet_indep.yaml と同じ設定で、学習データを splits/train.txt（4,215 枚。val の 468 枚を除く）に限ったもの（研究メモ §37、2026-10-18）
+# 比較手法: NAFNet（Chen et al., ECCV 2022）。ボケ画像から鮮明な画像を直接出力する教師あり学習。
+# 学習: python -m deblur.train_supervised --config configs/nafnet.yaml
+# 最適化は論文（GoPro）に合わせる: AdamW（β=(0.9, 0.9)）、学習率 1e-3 から余弦で 1e-7、L1 損失（論文は PSNR 損失）。
+name: nafnet_indep_trainsplit
+seed: 42
+deterministic: true
+model:
+  arch: nafnet
+data:
+  # 提案手法の重み（checkpoint_50.pt）と同じく、全 4,683 枚で学習する（公平な比較のため）
+  train_dir: data/train_images
+  train_list: splits/train.txt
+  val_list: splits/val.txt
+  test_blurry_dir: data/synthetic_blurry_dataset/sigma_2.0_EDD_noisy
+  test_gt_dir: data/EDD2020/originalImages
+  img_size: 100
+  in_channels: 1
+
+# 劣化: t を一様に選び σ_t のボケ。ノイズはボケと独立に、全ての t で標準偏差 U(0, 0.05)（2026-10-06）。
+# ノイズを 0.05·t/T にすると、ノイズの量がボケの強さの手がかりになり、比較手法がそれに頼ってしまうため（configs/nafnet.yaml の結果、research_notes 参照）
+diffusion:
+  sigma_start: 0.02
+  sigma_end: 2.0
+  num_timesteps: 50
+  kernel_size: 101
+  train_noise_level: 0.05
+  train_noise_mode: uniform
+
+train:
+  # 提案手法と同じ 51 エポック（4,683 枚 × 51）
+  epochs: 51
+  batch_size: 8
+  lr: 1.0e-3
+  num_workers: 2
+  save_every: 10
+  optimizer: adamw
+  weight_decay: 0.0
+  adam_beta2: 0.9
+  lr_schedule: cosine
+  min_lr: 1.0e-7
+  # GPU メモリは約 4GB まで（ほかの実験と共有するため。実測のピークは約 2GB）
+  gpu_memory_fraction: 0.25

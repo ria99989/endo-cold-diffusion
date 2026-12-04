@@ -1,0 +1,43 @@
+# 動きボケ版の推定ネットワーク: 動きの長さ（時刻 t）・雑音の量・向き（cos 2θ, sin 2θ）を推定する。
+# 劣化は cold_nafnet_motion.yaml と同じ。2026-10-11
+name: estimator_motion
+seed: 42
+deterministic: true
+model:
+  arch: estimator
+  kwargs:
+    out_dim: 4
+data:
+  # 提案手法の重み（checkpoint_50.pt）・比較手法と同じく、全 4,683 枚で学習する
+  train_dir: data/train_images
+  train_list: null
+  val_list: splits/val.txt
+  test_blurry_dir: data/synthetic_blurry_dataset/sigma_2.0_EDD_noisy
+  test_gt_dir: data/EDD2020/originalImages
+  img_size: 100
+  in_channels: 1
+diffusion:
+  sigma_start: 0.02
+  sigma_end: 2.0
+  num_timesteps: 50
+  kernel_size: 101
+  train_noise_level: 0.05
+  train_noise_mode: uniform
+  loss_type: l1_tv
+  tv_weight: 0.0
+  kind: motion
+  motion_max_len: 15.0
+  motion_kernel_size: 31
+train:
+  # NAFNet の比較手法（nafnet_indep.yaml）と同じ最適化: AdamW（β2=0.9）、1e-3 から余弦、バッチ 8、51 エポック
+  epochs: 51
+  batch_size: 8
+  lr: 1.0e-3
+  num_workers: 2
+  save_every: 10
+  optimizer: adamw
+  weight_decay: 0.0
+  adam_beta2: 0.9
+  lr_schedule: cosine
+  min_lr: 1.0e-7
+  gpu_memory_fraction: 0.15

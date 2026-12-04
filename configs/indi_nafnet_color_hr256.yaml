@@ -1,0 +1,43 @@
+# 高解像度・カラーでの比較手法（2026-11-30、研究メモ §83）: indi_nafnet_trainsplit.yaml と同じで、RGB の 3 チャンネル、短辺 512 まで縮めた学習画像から 256×256 を切り抜く。
+# ボケの強さは 5.12 倍（σ 0.1024〜10.24 画素）、20 エポック（提案手法の *_hr256.yaml と同じ条件）。
+# 査読への対応（2026-11-27、査読者 2 の A2・A3、査読者 3 の M2、査読者 1 の 5）。
+# InDI（deblur.fewstep）。予測ネットワークは時刻条件付き NAFNet と同じ構成。学習データ・劣化・最適化は cold_nafnet_indep_trainsplit と同じ。
+name: indi_nafnet_color_hr256
+seed: 42
+deterministic: true
+model:
+  arch: indi_nafnet
+data:
+  # 提案手法の重み（checkpoint_50.pt）・比較手法と同じく、全 4,683 枚で学習する
+  train_dir: data/train_images
+  train_list: splits/train.txt
+  val_list: splits/val.txt
+  test_blurry_dir: data/synthetic_blurry_dataset/sigma_2.0_EDD_noisy
+  test_gt_dir: data/EDD2020/originalImages
+  img_size: 256
+  keep_aspect: true
+  resize_short_max: 512
+  preload: false
+  in_channels: 3
+diffusion:
+  sigma_start: 0.1024
+  sigma_end: 10.24
+  num_timesteps: 50
+  kernel_size: 101
+  train_noise_level: 0.05
+  train_noise_mode: uniform
+  loss_type: l1_tv
+  tv_weight: 0.0
+train:
+  # NAFNet の比較手法（nafnet_indep.yaml）と同じ最適化: AdamW（β2=0.9）、1e-3 から余弦、バッチ 8、51 エポック
+  epochs: 20
+  batch_size: 8
+  lr: 1.0e-3
+  num_workers: 4
+  save_every: 10
+  optimizer: adamw
+  weight_decay: 0.0
+  adam_beta2: 0.9
+  lr_schedule: cosine
+  min_lr: 1.0e-7
+  gpu_memory_fraction: 0.85

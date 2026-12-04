@@ -1,0 +1,29 @@
+[project]
+name = "deblur-research"
+version = "0.1.0"
+description = "Cold Diffusion + Richardson–Lucy によるボケ画像復元の研究コード"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# 保護対象・第三者コード・勤怠アプリは整形しない
+extend-exclude = [
+    "data",
+    "checkpoints",
+    "checkpoints_*",
+    "runs",
+    "summarize/any",
+    "app.py",
+    "api.py",
+    "reset_daily.py",
+    "weekly_report.py",
+    "create_buttons.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"

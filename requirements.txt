@@ -1,0 +1,14 @@
+torch==2.7.0
+torchvision==0.22.0
+numpy==1.26.4
+scipy==1.15.1
+pillow==11.1.0
+opencv-python==4.10.0.84
+scikit-image==0.25.0
+lpips==0.1.4
+pandas==2.2.3
+matplotlib==3.10.0
+PyYAML==6.0.2
+tqdm==4.67.1
+XlsxWriter==3.2.9
+pymupdf==1.28.2

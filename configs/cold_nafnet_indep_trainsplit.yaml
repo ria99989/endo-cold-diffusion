@@ -1,0 +1,39 @@
+# cold_nafnet_indep.yaml と同じ設定で、学習データを splits/train.txt（4,215 枚。val の 468 枚を除く）に限ったもの（研究メモ §37、2026-10-18）
+# 案 1＋2（NAFNet）: 時刻条件付き NAFNet を Cold Diffusion の予測ネットワークにし、雑音をボケと独立にして学習する。
+# 最適化と損失（L1。TV なし）は比較手法 NAFNet（nafnet_indep.yaml）と同じ。違いは「時刻を条件にして x̂0 を予測するか」だけ。2026-10-08
+name: cold_nafnet_indep_trainsplit
+seed: 42
+deterministic: true
+model:
+  arch: cold_nafnet
+data:
+  # 提案手法の重み（checkpoint_50.pt）・比較手法と同じく、全 4,683 枚で学習する
+  train_dir: data/train_images
+  train_list: splits/train.txt
+  val_list: splits/val.txt
+  test_blurry_dir: data/synthetic_blurry_dataset/sigma_2.0_EDD_noisy
+  test_gt_dir: data/EDD2020/originalImages
+  img_size: 100
+  in_channels: 1
+diffusion:
+  sigma_start: 0.02
+  sigma_end: 2.0
+  num_timesteps: 50
+  kernel_size: 101
+  train_noise_level: 0.05
+  train_noise_mode: uniform
+  loss_type: l1_tv
+  tv_weight: 0.0
+train:
+  # NAFNet の比較手法（nafnet_indep.yaml）と同じ最適化: AdamW（β2=0.9）、1e-3 から余弦、バッチ 8、51 エポック
+  epochs: 51
+  batch_size: 8
+  lr: 1.0e-3
+  num_workers: 2
+  save_every: 10
+  optimizer: adamw
+  weight_decay: 0.0
+  adam_beta2: 0.9
+  lr_schedule: cosine
+  min_lr: 1.0e-7
+  gpu_memory_fraction: 0.25

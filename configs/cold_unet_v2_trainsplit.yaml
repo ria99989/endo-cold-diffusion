@@ -1,0 +1,41 @@
+# cold_unet_v2.yaml と同じ設定で、学習データを splits/train.txt（4,215 枚。val の 468 枚を除く）に限ったもの（研究メモ §37、2026-10-18）
+# 改良 TransUNet（構造の分析の u6、results/unet_arch_2026-10-08.md）を Cold Diffusion の予測ネットワークにし、雑音をボケと独立にして学習する。
+# 構造: 自己注意は 25×25 の段だけ、出力は入力＋残差、縮小前の出力をスキップ結合、LayerNorm、FiLM の時刻の条件付け。
+# 構造以外（データ・雑音・損失・最適化）は時刻条件付き NAFNet（cold_nafnet_indep.yaml）と同じ。違いは予測ネットワークの構造だけ。2026-10-08
+name: cold_unet_v2_trainsplit
+seed: 42
+deterministic: true
+model:
+  arch: cold_unet
+  kwargs: {attn_down: [false, false, true], attn_up: [true, false, false], global_residual: true, skip_from: output, norm: layer, time_cond: film}
+data:
+  # 提案手法の重み（checkpoint_50.pt）・比較手法と同じく、全 4,683 枚で学習する
+  train_dir: data/train_images
+  train_list: splits/train.txt
+  val_list: splits/val.txt
+  test_blurry_dir: data/synthetic_blurry_dataset/sigma_2.0_EDD_noisy
+  test_gt_dir: data/EDD2020/originalImages
+  img_size: 100
+  in_channels: 1
+diffusion:
+  sigma_start: 0.02
+  sigma_end: 2.0
+  num_timesteps: 50
+  kernel_size: 101
+  train_noise_level: 0.05
+  train_noise_mode: uniform
+  loss_type: l1_tv
+  tv_weight: 0.0
+train:
+  # cold_nafnet_indep.yaml と同じ最適化: AdamW（β2=0.9）、1e-3 から余弦、バッチ 8、51 エポック
+  epochs: 51
+  batch_size: 8
+  lr: 1.0e-3
+  num_workers: 2
+  save_every: 10
+  optimizer: adamw
+  weight_decay: 0.0
+  adam_beta2: 0.9
+  lr_schedule: cosine
+  min_lr: 1.0e-7
+  gpu_memory_fraction: 0.25

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "Few-step Cold Diffusion for endoscopic image deblurring"
+authors:
+  - family-names: Miura
+    given-names: Kyosuke
+  - family-names: Usuki
+    given-names: Shin
+license: MIT
+preferred-citation:
+  type: article
+  title: "Few-Step Cold Diffusion with Blur-Adaptive Richardson–Lucy Data Consistency for Endoscopic Image Deblurring"
+  authors:
+    - family-names: Miura
+      given-names: Kyosuke
+    - family-names: Usuki
+      given-names: Shin
+  journal: "Discover Artificial Intelligence"
+  year: 2026
