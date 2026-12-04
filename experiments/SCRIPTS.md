@@ -1,6 +1,6 @@
 # Scripts
 
-Scripts used for the tables and figures of the paper, with the scripts they import.
+Scripts that create the test sets and that evaluate and analyse the results (null-space analysis, statistical tests), with the scripts they import.
 Comments are in Japanese. Run them from the repository root.
 
 - `2026-10-04_blur_mismatch.py`
@@ -11,44 +11,21 @@ Comments are in Japanese. Run them from the repository root.
 - `2026-10-09_rldc_improve.py`
 - `2026-10-16_cond_ddpm_eval.py`
 - `2026-10-16_noise_final.py`
-- `2026-10-17_fig_examples.py`
-- `2026-10-17_hallucination_ablation.py`
 - `2026-10-17_hallucination_compare.py`
 - `2026-10-17_hallucination_map.py`
 - `2026-10-17_journal_tables.py`
-- `2026-10-17_noise_ddpm.py`
 - `2026-10-18_edd_padding_check.py`
-- `2026-10-18_reselect_hparams.py`
 - `2026-10-22_nopad_tests.py`
-- `2026-11-02_rldc_examples.py`
 - `2026-11-05_journal_stats.py`
-- `2026-11-26_cd_vs_pm_examples.py`
-- `2026-11-26_cd_vs_pm_noise_chart.py`
-- `2026-11-26_review_e2_e3_e11.py`
 - `2026-11-27_adaptive_components.py`
 - `2026-11-27_poisson_vs_gauss.py`
 - `2026-11-27_review_baselines_eval.py`
 - `2026-11-27_rldc_ood.py`
 - `2026-11-28_hires_data.py`
-- `2026-11-28_rldc_metrics.py`
-- `2026-11-28_rldc_sweep.py`
-- `2026-11-28_rldc_when_useful.py`
 - `2026-11-29_hires_eval.py`
 - `2026-11-29_hires_reselect.py`
-- `2026-11-29_motion_psf_est.py`
 - `2026-11-30_hires_baselines_eval.py`
-- `2026-12-01_alt_selection.py`
-- `2026-12-01_baseline_steps.py`
 - `2026-12-01_hr256.py`
-- `2026-12-01_level_tables.py`
 - `2026-12-01_nullspace_fc_test.py`
 - `2026-12-01_realistic_blur.py`
-- `2026-12-01_rl_baseline.py`
-- `2026-12-01_seed_eval.py`
-- `2026-12-01_timing_and_table2b.py`
-- `2026-12-02_disk_psf_rldc.py`
-- `2026-12-02_hr256_lambda_rldc.py`
-- `2026-12-02_pareto_timing.py`
-- `2026-12-02_resolution_cost.py`
-- `2026-12-02_varying_psf_rldc.py`
 - `2026-12-04_null_indi_rddm.py`

@@ -13,9 +13,9 @@ Comments and log messages in the code are in Japanese.
 | Path | Contents |
 |---|---|
 | `deblur/` | Package: models (time-conditioned TransUNet and NAFNet predictors, degradation estimator, baselines), blur diffusion and sampling, training, inference, evaluation (PSNR / SSIM / LPIPS), degradation of test images |
-| `configs/` | Training configurations of all networks in the paper (`*_trainsplit.yaml`: 100 × 100 greyscale; `*_hr256.yaml`: 256 × 256 colour; `estimator_motion.yaml`: estimator for the motion-blur test) |
+| `configs/` | Training configurations of all networks in the paper (`*_trainsplit.yaml`: 100 × 100 greyscale; `*_hr256.yaml`: 256 × 256 colour; `estimator_motion.yaml`: estimator for the motion-blur test; `*_s4_*.yaml`: networks trained on the wider range $\sigma \le 4.0$) |
 | `splits/` | Lists of the training (4,215), validation (468) and test images |
-| `experiments/` | Scripts that produced the tables and figures of the paper (see `experiments/SCRIPTS.md`) |
+| `experiments/` | Scripts that create the test sets and that evaluate and analyse the results (null-space analysis, statistical tests), with the scripts they import (see `experiments/SCRIPTS.md`) |
 
 ## Setup
 
@@ -59,14 +59,24 @@ python -m deblur.infer_supervised --run runs/<id> --input derived/edd_sigma2.0_n
 python -m deblur.evaluate --pred runs/<id>/restored/edd --gt data/EDD2020/originalImages
 ```
 
-The proposed method (degradation estimation, time-consistent five-step sampling, adaptive noise attenuation and RL-DC), its ablations and all baselines are run and evaluated together by
+Test sets with Gaussian blur of other strengths and noise levels are made in the same way (for example `--sigma 3.0 --files splits/edd_sweep.txt --out derived/edd_sigma3.0_noise0.02`). The scripts in `experiments/` create the other test sets of the paper and evaluate and analyse the restored images:
 
-```bash
-python experiments/2026-10-17_journal_tables.py --smoke   # two images per test set
-python experiments/2026-10-17_journal_tables.py           # Tables 3 and 7, Fig. 7
-```
+| Script | Purpose |
+|---|---|
+| `2026-10-04_psf_estimator.py` | Test sets with other blur strengths (`derived/blind_edd_sigma*`) |
+| `2026-10-04_blur_mismatch.py` | Test sets with anisotropic Gaussian blur and linear motion blur (`derived/blur_mismatch/`) |
+| `2026-10-18_edd_padding_check.py` | Test set with replicate padding (Section 4.3) |
+| `2026-10-22_nopad_tests.py` | Test sets degraded without padding (Online Resource 2, Tables S1–S4) |
+| `2026-11-27_rldc_ood.py` | Test sets with disk blur and Poisson noise (`derived/ood/`) |
+| `2026-11-27_adaptive_components.py` | Test set with blur strength and noise level drawn per image (Table 4; Online Resource 2, Table S19) |
+| `2026-11-27_poisson_vs_gauss.py` | Test sets with Poisson noise (Online Resource 2, Table S15) |
+| `2026-12-01_realistic_blur.py` | Test sets with more realistic blur (Online Resource 2, Table S14) |
+| `2026-12-01_hr256.py` | 256 × 256 colour test sets (`--part data`; Table 10) |
+| `2026-10-17_hallucination_map.py`, `2026-12-04_null_indi_rddm.py` | Null-space analysis of hallucinations (Table 9) |
+| `2026-12-01_nullspace_fc_test.py` | Null-space analysis with other cutoff frequencies (Online Resource 2, Table S11) |
+| `2026-11-05_journal_stats.py` | Statistical tests |
 
-which finds the trained networks in `runs/` by their configuration names. The hyperparameters of the proposed method selected on the validation split ($\delta_n$, $\alpha$ and $s_0$) are included in `results/reselect_hparams/result.json`, which these scripts read; `experiments/2026-10-18_reselect_hparams.py` repeats the selection. The scripts for the other tables and figures are listed in `experiments/SCRIPTS.md`; each one describes its purpose, test sets and outputs at the top. Some figure scripts draw charts through Microsoft Excel on Windows and skip the chart when Excel is not available. Every run stores its final configuration, the environment (`env.json`) and the installed packages (`requirements.txt`). Random seeds are fixed (`deblur/seed.py`), and deterministic GPU algorithms are used.
+The other scripts in `experiments/` are imported by these. Each script describes its purpose, test sets and outputs at the top (comments are in Japanese); `--smoke` runs it on a few images. The scripts find the trained networks in `runs/` by their configuration names. The hyperparameters of the proposed method selected on the validation split ($\delta_n$, $\alpha$ and $s_0$) are included in `results/reselect_hparams/result.json`, which these scripts read. Every run stores its final configuration, the environment (`env.json`) and the installed packages (`requirements.txt`). Random seeds are fixed (`deblur/seed.py`), and deterministic GPU algorithms are used.
 
 ## Trained weights
 

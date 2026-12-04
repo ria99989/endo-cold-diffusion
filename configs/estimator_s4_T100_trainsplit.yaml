@@ -1,0 +1,42 @@
+# 範囲を広げたうえで時刻の数を 50 → 100 にしたもの（2026-11-30、研究メモ §84）。estimator_s4_trainsplit.yaml と同じで、diffusion.num_timesteps だけが違う（1 区間あたりの σ の幅は σ ≤ 2.0・T = 50 と同じ）。
+# 予測ネットワーク・推定ネットワークを広いボケの範囲で学習したときのデメリットを確かめる（2026-11-30、研究メモ §82、ユーザーの依頼）。
+# estimator_trainsplit.yaml と同じで、ボケの強さの最大だけを 2.0 → 4.0 にした。
+# estimator.yaml と同じ設定で、学習データを splits/train.txt（4,215 枚。val の 468 枚を除く）に限ったもの（研究メモ §37、2026-10-18）
+# 案 3: 観測画像からボケの強さ（時刻 t）と雑音の量を推定する小さなネットワーク（deblur/models/estimator.py）。
+# 劣化は案 2 と同じ（雑音は U(0, 0.05)）。入力は 8bit に量子化する。TransUNet・NAFNet のどちらの予測ネットワークとも組み合わせる。2026-10-08
+name: estimator_s4_T100_trainsplit
+seed: 42
+deterministic: true
+model:
+  arch: estimator
+data:
+  # 提案手法の重み（checkpoint_50.pt）・比較手法と同じく、全 4,683 枚で学習する
+  train_dir: data/train_images
+  train_list: splits/train.txt
+  val_list: splits/val.txt
+  test_blurry_dir: data/synthetic_blurry_dataset/sigma_2.0_EDD_noisy
+  test_gt_dir: data/EDD2020/originalImages
+  img_size: 100
+  in_channels: 1
+diffusion:
+  sigma_start: 0.02
+  sigma_end: 4.0
+  num_timesteps: 100
+  kernel_size: 101
+  train_noise_level: 0.05
+  train_noise_mode: uniform
+  loss_type: l1_tv
+  tv_weight: 0.0
+train:
+  # NAFNet の比較手法（nafnet_indep.yaml）と同じ最適化: AdamW（β2=0.9）、1e-3 から余弦、バッチ 8、51 エポック
+  epochs: 51
+  batch_size: 8
+  lr: 1.0e-3
+  num_workers: 2
+  save_every: 10
+  optimizer: adamw
+  weight_decay: 0.0
+  adam_beta2: 0.9
+  lr_schedule: cosine
+  min_lr: 1.0e-7
+  gpu_memory_fraction: 0.15
