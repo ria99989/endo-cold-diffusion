@@ -1,10 +1,10 @@
-# Few-step Cold Diffusion for endoscopic image deblurring
+# Time-consistent few-step Cold Diffusion for endoscopic image deblurring
 
 Code for the paper
 
-> K. Miura and S. Usuki, "Few-Step Cold Diffusion with Blur-Adaptive Richardson–Lucy Data Consistency for Endoscopic Image Deblurring", *Discover Artificial Intelligence* (under review).
+> K. Miura and S. Usuki, "Time-Consistent Few-Step Cold Diffusion with Richardson–Lucy Data Consistency for Endoscopic Image Deblurring", *Discover Artificial Intelligence* (under review).
 
-The method restores blurred endoscopic images with a five-step Cold Diffusion sampler whose time indices correspond to the blur strength of the training schedule. A degradation estimator predicts the blur strength and noise level of each image, the update rule attenuates the carried-over observation noise according to the estimated noise level, and Richardson–Lucy data consistency (RL-DC) brings the point spread function into the reverse process.
+The method restores blurred endoscopic images with a five-step Cold Diffusion sampler whose time indices correspond to the blur strength of the training schedule. A degradation estimator predicts the blur strength and noise level of each image, the update rule attenuates the carried-over observation noise according to the estimated noise level, and Richardson–Lucy data consistency (RL-DC) checks the prediction against the observation through the point spread function.
 
 Comments and log messages in the code are in Japanese.
 
@@ -80,7 +80,7 @@ The other scripts in `experiments/` are imported by these. Each script describes
 
 ## Trained weights
 
-The trained weights are archived at [Zenodo DOI]. Unzip the archive in the repository root so that each `runs/<id>/` directory is placed under `runs/`, and set `DEBLUR_TRAIN_SPLIT=1` when running the scripts. In accordance with the terms of the training datasets, the weights are released for research and educational use only (see `WEIGHTS_LICENSE.md`).
+The code is archived at https://doi.org/10.5281/zenodo.24836836. The trained weights are archived at https://doi.org/10.5281/zenodo.24837477. Unzip the archive in the repository root so that each `runs/<id>/` directory is placed under `runs/`, and set `DEBLUR_TRAIN_SPLIT=1` when running the scripts. In accordance with the terms of the training datasets, the weights are released for research and educational use only (see `WEIGHTS_LICENSE.md`).
 
 ## License
 

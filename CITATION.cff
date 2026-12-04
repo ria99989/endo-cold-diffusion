@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper."
-title: "Few-step Cold Diffusion for endoscopic image deblurring"
+title: "Time-consistent few-step Cold Diffusion for endoscopic image deblurring"
+doi: 10.5281/zenodo.24836836
+repository-code: "https://github.com/ria99989/endo-cold-diffusion"
 authors:
   - family-names: Miura
     given-names: Kyosuke
@@ -9,7 +11,7 @@ authors:
 license: MIT
 preferred-citation:
   type: article
-  title: "Few-Step Cold Diffusion with Blur-Adaptive Richardson–Lucy Data Consistency for Endoscopic Image Deblurring"
+  title: "Time-Consistent Few-Step Cold Diffusion with Richardson–Lucy Data Consistency for Endoscopic Image Deblurring"
   authors:
     - family-names: Miura
       given-names: Kyosuke
